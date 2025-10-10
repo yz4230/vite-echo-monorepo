@@ -2,4 +2,36 @@
 bun = "latest"
 go = "latest"
 "go:github.com/air-verse/air" = "latest"
-"go:github.com/go-task/task/v3/cmd/task" = "latest"
+
+[tasks.dev-frontend]
+run = "bun dev"
+dir = "frontend"
+
+[tasks.dev-backend]
+run = "air"
+dir = "backend"
+
+[tasks.dev]
+depends = ["dev-frontend", "dev-backend"]
+
+[tasks.test-frontend]
+run = "bun test"
+dir = "frontend"
+
+[tasks.test-backend]
+run = "go test ./..."
+dir = "backend"
+
+[tasks.test]
+depends = ["test-frontend", "test-backend"]
+
+[tasks.build-frontend]
+run = "bun run build"
+dir = "frontend"
+
+[tasks.build-backend]
+run = "go build -o ./bin/server ."
+dir = "backend"
+
+[tasks.build]
+depends = ["build-frontend", "build-backend"]
