@@ -12,7 +12,7 @@ run = "trap 'exit 0' INT; bun run dev"
 dir = "frontend"
 
 [tasks.dev-backend]
-run = "air"
+run = "air start -v"
 dir = "backend"
 
 [tasks.dev]
