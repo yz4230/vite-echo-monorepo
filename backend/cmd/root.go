@@ -1,42 +1,29 @@
 package cmd
 
 import (
-	"fmt"
-	"net/http"
 	"os"
-	"strconv"
+	"time"
 
-	"github.com/labstack/echo/v4"
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
 )
 
-var rootFlags struct {
+var rootPstFlags struct {
 	verbose bool
-	port    int
-	static  string
-}
-
-func preferredPort() int {
-	if env := os.Getenv("PORT"); env != "" {
-		if port, err := strconv.Atoi(env); err == nil {
-			return port
-		} else {
-			panic(fmt.Sprintf("Invalid PORT environment variable: %v", err))
-		}
-	}
-	return rootFlags.port
 }
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use: "vite-echo-monorepo server",
-	Run: func(cmd *cobra.Command, args []string) {
-		e := echo.New()
-		e.Static("/", rootFlags.static)
-		e.GET("/api/hello", func(c echo.Context) error {
-			return c.String(http.StatusOK, "world!")
-		})
-		e.Logger.Fatal(e.Start(fmt.Sprintf(":%d", preferredPort())))
+	Use: "vite-echo-monorepo",
+	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+		log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339})
+		if rootPstFlags.verbose {
+			zerolog.SetGlobalLevel(zerolog.DebugLevel)
+			log.Debug().Msg("Verbose output enabled")
+		} else {
+			zerolog.SetGlobalLevel(zerolog.InfoLevel)
+		}
 	},
 }
 
@@ -50,7 +37,6 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.PersistentFlags().BoolVarP(&rootFlags.verbose, "verbose", "v", false, "Enable verbose output")
-	rootCmd.Flags().IntVarP(&rootFlags.port, "port", "p", 8080, "Port to run the server on")
-	rootCmd.Flags().StringVarP(&rootFlags.static, "static", "s", "./static", "Path to static files")
+	rootCmd.PersistentFlags().BoolVarP(&rootPstFlags.verbose, "verbose", "v", false, "Enable verbose output")
+
 }
