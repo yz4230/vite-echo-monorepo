@@ -11,6 +11,8 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
+	"github.com/yz4230/vite-echo-monorepo/api"
+	"github.com/yz4230/vite-echo-monorepo/handlers"
 )
 
 var startFlags struct {
@@ -38,11 +40,15 @@ var startCmd = &cobra.Command{
 		e.HidePort = true
 		setupMiddlewares(e)
 
+		server, err := api.NewServer(handlers.NewPetstoreHandler())
+		if err != nil {
+			log.Fatal().Err(err).Msg("Failed to create API server")
+		}
+
 		e.Static("/", startFlags.static)
-		e.GET("/api/hello", func(c echo.Context) error {
-			zerolog.Ctx(c.Request().Context()).Info().Msg("Hello API called")
-			return c.String(http.StatusOK, "world!")
-		})
+		e.Any("/api/*", echo.WrapHandler(http.StripPrefix("/api", server)))
+
+		log.Info().Int("port", preferredPort()).Msg("Starting server")
 		if err := e.Start(fmt.Sprintf(":%d", preferredPort())); err != nil {
 			log.Error().Err(err).Msg("Server exited with error")
 		}
@@ -50,6 +56,8 @@ var startCmd = &cobra.Command{
 }
 
 func setupMiddlewares(e *echo.Echo) {
+	e.Use(middleware.Recover())
+	e.Use(middleware.CORS())
 	e.Use(middleware.RequestID())
 	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {

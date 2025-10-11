@@ -6,9 +6,9 @@ package api
 type OperationName = string
 
 const (
-	WidgetsAnalyzeOperation OperationName = "WidgetsAnalyze"
-	WidgetsCreateOperation  OperationName = "WidgetsCreate"
-	WidgetsDeleteOperation  OperationName = "WidgetsDelete"
-	WidgetsListOperation    OperationName = "WidgetsList"
-	WidgetsReadOperation    OperationName = "WidgetsRead"
+	PetsCreateOperation OperationName = "PetsCreate"
+	PetsDeleteOperation OperationName = "PetsDelete"
+	PetsGetOperation    OperationName = "PetsGet"
+	PetsListOperation   OperationName = "PetsList"
+	PetsUpdateOperation OperationName = "PetsUpdate"
 )

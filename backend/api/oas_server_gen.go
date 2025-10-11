@@ -8,40 +8,26 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
-	// WidgetsAnalyze implements Widgets_analyze operation.
+	// PetsCreate implements Pets_create operation.
 	//
-	// Analyze a widget.
+	// POST /pets
+	PetsCreate(ctx context.Context, req *CreatePet) (*Pet, error)
+	// PetsDelete implements Pets_delete operation.
 	//
-	// POST /widgets/{id}/analyze
-	WidgetsAnalyze(ctx context.Context, params WidgetsAnalyzeParams) (*AnalyzeResult, error)
-	// WidgetsCreate implements Widgets_create operation.
+	// DELETE /pets/{id}
+	PetsDelete(ctx context.Context, params PetsDeleteParams) (PetsDeleteRes, error)
+	// PetsGet implements Pets_get operation.
 	//
-	// Create a widget.
+	// GET /pets/{id}
+	PetsGet(ctx context.Context, params PetsGetParams) (PetsGetRes, error)
+	// PetsList implements Pets_list operation.
 	//
-	// POST /widgets
-	WidgetsCreate(ctx context.Context, req *Widget) (*Widget, error)
-	// WidgetsDelete implements Widgets_delete operation.
+	// GET /pets
+	PetsList(ctx context.Context) ([]Pet, error)
+	// PetsUpdate implements Pets_update operation.
 	//
-	// Delete a widget.
-	//
-	// DELETE /widgets/{id}
-	WidgetsDelete(ctx context.Context, params WidgetsDeleteParams) error
-	// WidgetsList implements Widgets_list operation.
-	//
-	// List widgets.
-	//
-	// GET /widgets
-	WidgetsList(ctx context.Context) (*WidgetList, error)
-	// WidgetsRead implements Widgets_read operation.
-	//
-	// Read widgets.
-	//
-	// GET /widgets/{id}
-	WidgetsRead(ctx context.Context, params WidgetsReadParams) (*Widget, error)
-	// NewError creates *ErrorStatusCode from error returned by handler.
-	//
-	// Used for common default response.
-	NewError(ctx context.Context, err error) *ErrorStatusCode
+	// PUT /pets/{id}
+	PetsUpdate(ctx context.Context, req *UpdatePet, params PetsUpdateParams) (PetsUpdateRes, error)
 }
 
 // Server implements http server based on OpenAPI v3 specification and

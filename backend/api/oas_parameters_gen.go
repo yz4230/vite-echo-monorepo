@@ -14,23 +14,23 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-// WidgetsAnalyzeParams is parameters of Widgets_analyze operation.
-type WidgetsAnalyzeParams struct {
-	ID string
+// PetsDeleteParams is parameters of Pets_delete operation.
+type PetsDeleteParams struct {
+	ID int64
 }
 
-func unpackWidgetsAnalyzeParams(packed middleware.Parameters) (params WidgetsAnalyzeParams) {
+func unpackPetsDeleteParams(packed middleware.Parameters) (params PetsDeleteParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(int64)
 	}
 	return params
 }
 
-func decodeWidgetsAnalyzeParams(args [1]string, argsEscaped bool, r *http.Request) (params WidgetsAnalyzeParams, _ error) {
+func decodePetsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params PetsDeleteParams, _ error) {
 	// Decode path: id.
 	if err := func() error {
 		param := args[0]
@@ -55,7 +55,7 @@ func decodeWidgetsAnalyzeParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				c, err := conv.ToString(val)
+				c, err := conv.ToInt64(val)
 				if err != nil {
 					return err
 				}
@@ -79,23 +79,23 @@ func decodeWidgetsAnalyzeParams(args [1]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
-// WidgetsDeleteParams is parameters of Widgets_delete operation.
-type WidgetsDeleteParams struct {
-	ID string
+// PetsGetParams is parameters of Pets_get operation.
+type PetsGetParams struct {
+	ID int64
 }
 
-func unpackWidgetsDeleteParams(packed middleware.Parameters) (params WidgetsDeleteParams) {
+func unpackPetsGetParams(packed middleware.Parameters) (params PetsGetParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(int64)
 	}
 	return params
 }
 
-func decodeWidgetsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params WidgetsDeleteParams, _ error) {
+func decodePetsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params PetsGetParams, _ error) {
 	// Decode path: id.
 	if err := func() error {
 		param := args[0]
@@ -120,7 +120,7 @@ func decodeWidgetsDeleteParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 
-				c, err := conv.ToString(val)
+				c, err := conv.ToInt64(val)
 				if err != nil {
 					return err
 				}
@@ -144,23 +144,23 @@ func decodeWidgetsDeleteParams(args [1]string, argsEscaped bool, r *http.Request
 	return params, nil
 }
 
-// WidgetsReadParams is parameters of Widgets_read operation.
-type WidgetsReadParams struct {
-	ID string
+// PetsUpdateParams is parameters of Pets_update operation.
+type PetsUpdateParams struct {
+	ID int64
 }
 
-func unpackWidgetsReadParams(packed middleware.Parameters) (params WidgetsReadParams) {
+func unpackPetsUpdateParams(packed middleware.Parameters) (params PetsUpdateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(int64)
 	}
 	return params
 }
 
-func decodeWidgetsReadParams(args [1]string, argsEscaped bool, r *http.Request) (params WidgetsReadParams, _ error) {
+func decodePetsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params PetsUpdateParams, _ error) {
 	// Decode path: id.
 	if err := func() error {
 		param := args[0]
@@ -185,7 +185,7 @@ func decodeWidgetsReadParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				c, err := conv.ToString(val)
+				c, err := conv.ToInt64(val)
 				if err != nil {
 					return err
 				}

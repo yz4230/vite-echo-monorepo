@@ -1,47 +1,35 @@
 import "@typespec/http";
 
 using Http;
-@service(#{ title: "Widget Service" })
-namespace DemoService;
+@service(#{ title: "Petstore" })
+namespace PetstoreService;
 
-model Widget {
-  id: string;
-  weight: int32;
-  color: "red" | "blue";
+enum PetStatus {
+  Available: "available",
+  Pending: "pending",
+  Sold: "sold",
 }
 
-model WidgetList {
-  items: Widget[];
+model Pet {
+  @visibility(Lifecycle.Read)
+  id: int64;
+
+  name: string;
+  photoUrls: string[];
+  tags: string[];
+  status: PetStatus;
 }
 
-@error
-model Error {
-  code: int32;
-  message: string;
-}
-
-model AnalyzeResult {
-  id: string;
-  analysis: string;
-}
-
-@route("/widgets")
-@tag("Widgets")
-interface Widgets {
-  /** List widgets */
-  @get list(): WidgetList | Error;
-  /** Read widgets */
-  @get read(@path id: string): Widget | Error;
-  /** Create a widget */
-  @post create(@body body: Widget): Widget | Error;
-  /** Update a widget */
-  @patch update(
-    @path id: string,
-    @body body: MergePatchUpdate<Widget>,
-  ): Widget | Error;
-  /** Delete a widget */
-  @delete delete(@path id: string): void | Error;
-
-  /** Analyze a widget */
-  @route("{id}/analyze") @post analyze(@path id: string): AnalyzeResult | Error;
+@route("/pets")
+interface Pets {
+  @post create(@body body: Create<Pet>): Pet & CreatedResponse;
+  @get list(): Pet[];
+  @get get(@path id: int64): Pet | Http.NotFoundResponse;
+  @put update(
+    @path id: int64,
+    @body body: Update<Pet>,
+  ): Pet | Http.NotFoundResponse;
+  @delete delete(
+    @path id: int64,
+  ): Http.NoContentResponse | Http.NotFoundResponse;
 }

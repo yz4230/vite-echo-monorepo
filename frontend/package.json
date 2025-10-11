@@ -11,9 +11,11 @@
     "format": "biome format",
     "lint": "biome lint",
     "check": "biome check",
-    "genereate-api": "openapi-typescript ../apispec/tsp-output/schema/openapi.yaml --output src/api/schema.ts"
+    "generate-api": "openapi-typescript ../apispec/tsp-output/schema/openapi.yaml --output src/api/schema.ts"
   },
   "dependencies": {
+    "@radix-ui/react-label": "^2.1.7",
+    "@radix-ui/react-slot": "^1.2.3",
     "@tailwindcss/vite": "^4.1.14",
     "@tanstack/react-devtools": "^0.7.6",
     "@tanstack/react-query": "^5.90.2",

@@ -24,12 +24,10 @@ func (c *codeRecorder) WriteHeader(status int) {
 
 func recordError(string, error) {}
 
-// handleWidgetsAnalyzeRequest handles Widgets_analyze operation.
+// handlePetsCreateRequest handles Pets_create operation.
 //
-// Analyze a widget.
-//
-// POST /widgets/{id}/analyze
-func (s *Server) handleWidgetsAnalyzeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /pets
+func (s *Server) handlePetsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	ctx := r.Context()
@@ -37,108 +35,13 @@ func (s *Server) handleWidgetsAnalyzeRequest(args [1]string, argsEscaped bool, w
 	var (
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: WidgetsAnalyzeOperation,
-			ID:   "Widgets_analyze",
-		}
-	)
-	params, err := decodeWidgetsAnalyzeParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-
-	var rawBody []byte
-
-	var response *AnalyzeResult
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    WidgetsAnalyzeOperation,
-			OperationSummary: "",
-			OperationID:      "Widgets_analyze",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "id",
-					In:   "path",
-				}: params.ID,
-			},
-			Raw: r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = WidgetsAnalyzeParams
-			Response = *AnalyzeResult
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackWidgetsAnalyzeParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.WidgetsAnalyze(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.WidgetsAnalyze(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeWidgetsAnalyzeResponse(response, w); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleWidgetsCreateRequest handles Widgets_create operation.
-//
-// Create a widget.
-//
-// POST /widgets
-func (s *Server) handleWidgetsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	ctx := r.Context()
-
-	var (
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: WidgetsCreateOperation,
-			ID:   "Widgets_create",
+			Name: PetsCreateOperation,
+			ID:   "Pets_create",
 		}
 	)
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeWidgetsCreateRequest(r)
+	request, rawBody, close, err := s.decodePetsCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -154,13 +57,13 @@ func (s *Server) handleWidgetsCreateRequest(args [0]string, argsEscaped bool, w 
 		}
 	}()
 
-	var response *Widget
+	var response *Pet
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    WidgetsCreateOperation,
+			OperationName:    PetsCreateOperation,
 			OperationSummary: "",
-			OperationID:      "Widgets_create",
+			OperationID:      "Pets_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -168,9 +71,9 @@ func (s *Server) handleWidgetsCreateRequest(args [0]string, argsEscaped bool, w 
 		}
 
 		type (
-			Request  = *Widget
+			Request  = *CreatePet
 			Params   = struct{}
-			Response = *Widget
+			Response = *Pet
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -181,31 +84,20 @@ func (s *Server) handleWidgetsCreateRequest(args [0]string, argsEscaped bool, w 
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.WidgetsCreate(ctx, request)
+				response, err = s.h.PetsCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.WidgetsCreate(ctx, request)
+		response, err = s.h.PetsCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w); err != nil {
-			defer recordError("Internal", err)
-		}
+		defer recordError("Internal", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
 		return
 	}
 
-	if err := encodeWidgetsCreateResponse(response, w); err != nil {
+	if err := encodePetsCreateResponse(response, w); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -214,12 +106,10 @@ func (s *Server) handleWidgetsCreateRequest(args [0]string, argsEscaped bool, w 
 	}
 }
 
-// handleWidgetsDeleteRequest handles Widgets_delete operation.
+// handlePetsDeleteRequest handles Pets_delete operation.
 //
-// Delete a widget.
-//
-// DELETE /widgets/{id}
-func (s *Server) handleWidgetsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /pets/{id}
+func (s *Server) handlePetsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	ctx := r.Context()
@@ -227,11 +117,11 @@ func (s *Server) handleWidgetsDeleteRequest(args [1]string, argsEscaped bool, w 
 	var (
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: WidgetsDeleteOperation,
-			ID:   "Widgets_delete",
+			Name: PetsDeleteOperation,
+			ID:   "Pets_delete",
 		}
 	)
-	params, err := decodeWidgetsDeleteParams(args, argsEscaped, r)
+	params, err := decodePetsDeleteParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -244,13 +134,13 @@ func (s *Server) handleWidgetsDeleteRequest(args [1]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response *WidgetsDeleteNoContent
+	var response PetsDeleteRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    WidgetsDeleteOperation,
+			OperationName:    PetsDeleteOperation,
 			OperationSummary: "",
-			OperationID:      "Widgets_delete",
+			OperationID:      "Pets_delete",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -264,8 +154,8 @@ func (s *Server) handleWidgetsDeleteRequest(args [1]string, argsEscaped bool, w 
 
 		type (
 			Request  = struct{}
-			Params   = WidgetsDeleteParams
-			Response = *WidgetsDeleteNoContent
+			Params   = PetsDeleteParams
+			Response = PetsDeleteRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -274,33 +164,22 @@ func (s *Server) handleWidgetsDeleteRequest(args [1]string, argsEscaped bool, w 
 		](
 			m,
 			mreq,
-			unpackWidgetsDeleteParams,
+			unpackPetsDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.WidgetsDelete(ctx, params)
+				response, err = s.h.PetsDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.WidgetsDelete(ctx, params)
+		response, err = s.h.PetsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w); err != nil {
-			defer recordError("Internal", err)
-		}
+		defer recordError("Internal", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
 		return
 	}
 
-	if err := encodeWidgetsDeleteResponse(response, w); err != nil {
+	if err := encodePetsDeleteResponse(response, w); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -309,12 +188,92 @@ func (s *Server) handleWidgetsDeleteRequest(args [1]string, argsEscaped bool, w 
 	}
 }
 
-// handleWidgetsListRequest handles Widgets_list operation.
+// handlePetsGetRequest handles Pets_get operation.
 //
-// List widgets.
+// GET /pets/{id}
+func (s *Server) handlePetsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	ctx := r.Context()
+
+	var (
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: PetsGetOperation,
+			ID:   "Pets_get",
+		}
+	)
+	params, err := decodePetsGetParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeParams", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	var rawBody []byte
+
+	var response PetsGetRes
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    PetsGetOperation,
+			OperationSummary: "",
+			OperationID:      "Pets_get",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "id",
+					In:   "path",
+				}: params.ID,
+			},
+			Raw: r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = PetsGetParams
+			Response = PetsGetRes
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackPetsGetParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.PetsGet(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.PetsGet(ctx, params)
+	}
+	if err != nil {
+		defer recordError("Internal", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+
+	if err := encodePetsGetResponse(response, w); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handlePetsListRequest handles Pets_list operation.
 //
-// GET /widgets
-func (s *Server) handleWidgetsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /pets
+func (s *Server) handlePetsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	ctx := r.Context()
@@ -325,13 +284,13 @@ func (s *Server) handleWidgetsListRequest(args [0]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *WidgetList
+	var response []Pet
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    WidgetsListOperation,
+			OperationName:    PetsListOperation,
 			OperationSummary: "",
-			OperationID:      "Widgets_list",
+			OperationID:      "Pets_list",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -341,7 +300,7 @@ func (s *Server) handleWidgetsListRequest(args [0]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *WidgetList
+			Response = []Pet
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -352,31 +311,20 @@ func (s *Server) handleWidgetsListRequest(args [0]string, argsEscaped bool, w ht
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.WidgetsList(ctx)
+				response, err = s.h.PetsList(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.WidgetsList(ctx)
+		response, err = s.h.PetsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w); err != nil {
-			defer recordError("Internal", err)
-		}
+		defer recordError("Internal", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
 		return
 	}
 
-	if err := encodeWidgetsListResponse(response, w); err != nil {
+	if err := encodePetsListResponse(response, w); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -385,12 +333,10 @@ func (s *Server) handleWidgetsListRequest(args [0]string, argsEscaped bool, w ht
 	}
 }
 
-// handleWidgetsReadRequest handles Widgets_read operation.
+// handlePetsUpdateRequest handles Pets_update operation.
 //
-// Read widgets.
-//
-// GET /widgets/{id}
-func (s *Server) handleWidgetsReadRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PUT /pets/{id}
+func (s *Server) handlePetsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	ctx := r.Context()
@@ -398,11 +344,11 @@ func (s *Server) handleWidgetsReadRequest(args [1]string, argsEscaped bool, w ht
 	var (
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: WidgetsReadOperation,
-			ID:   "Widgets_read",
+			Name: PetsUpdateOperation,
+			ID:   "Pets_update",
 		}
 	)
-	params, err := decodeWidgetsReadParams(args, argsEscaped, r)
+	params, err := decodePetsUpdateParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -414,15 +360,30 @@ func (s *Server) handleWidgetsReadRequest(args [1]string, argsEscaped bool, w ht
 	}
 
 	var rawBody []byte
+	request, rawBody, close, err := s.decodePetsUpdateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		defer recordError("DecodeRequest", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
 
-	var response *Widget
+	var response PetsUpdateRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    WidgetsReadOperation,
+			OperationName:    PetsUpdateOperation,
 			OperationSummary: "",
-			OperationID:      "Widgets_read",
-			Body:             nil,
+			OperationID:      "Pets_update",
+			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
@@ -434,9 +395,9 @@ func (s *Server) handleWidgetsReadRequest(args [1]string, argsEscaped bool, w ht
 		}
 
 		type (
-			Request  = struct{}
-			Params   = WidgetsReadParams
-			Response = *Widget
+			Request  = *UpdatePet
+			Params   = PetsUpdateParams
+			Response = PetsUpdateRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -445,33 +406,22 @@ func (s *Server) handleWidgetsReadRequest(args [1]string, argsEscaped bool, w ht
 		](
 			m,
 			mreq,
-			unpackWidgetsReadParams,
+			unpackPetsUpdateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.WidgetsRead(ctx, params)
+				response, err = s.h.PetsUpdate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.WidgetsRead(ctx, params)
+		response, err = s.h.PetsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ErrorStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w); err != nil {
-			defer recordError("Internal", err)
-		}
+		defer recordError("Internal", err)
+		s.cfg.ErrorHandler(ctx, w, r, err)
 		return
 	}
 
-	if err := encodeWidgetsReadResponse(response, w); err != nil {
+	if err := encodePetsUpdateResponse(response, w); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

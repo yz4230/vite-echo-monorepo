@@ -49,9 +49,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/widgets"
+		case '/': // Prefix: "/pets"
 
-			if l := len("/widgets"); len(elem) >= l && elem[0:l] == "/widgets" {
+			if l := len("/pets"); len(elem) >= l && elem[0:l] == "/pets" {
 				elem = elem[l:]
 			} else {
 				break
@@ -60,9 +60,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if len(elem) == 0 {
 				switch r.Method {
 				case "GET":
-					s.handleWidgetsListRequest([0]string{}, elemIsEscaped, w, r)
+					s.handlePetsListRequest([0]string{}, elemIsEscaped, w, r)
 				case "POST":
-					s.handleWidgetsCreateRequest([0]string{}, elemIsEscaped, w, r)
+					s.handlePetsCreateRequest([0]string{}, elemIsEscaped, w, r)
 				default:
 					s.notAllowed(w, r, "GET,POST")
 				}
@@ -79,53 +79,34 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				}
 
 				// Param: "id"
-				// Match until "/"
+				// Leaf parameter, slashes are prohibited
 				idx := strings.IndexByte(elem, '/')
-				if idx < 0 {
-					idx = len(elem)
+				if idx >= 0 {
+					break
 				}
-				args[0] = elem[:idx]
-				elem = elem[idx:]
+				args[0] = elem
+				elem = ""
 
 				if len(elem) == 0 {
+					// Leaf node.
 					switch r.Method {
 					case "DELETE":
-						s.handleWidgetsDeleteRequest([1]string{
+						s.handlePetsDeleteRequest([1]string{
 							args[0],
 						}, elemIsEscaped, w, r)
 					case "GET":
-						s.handleWidgetsReadRequest([1]string{
+						s.handlePetsGetRequest([1]string{
+							args[0],
+						}, elemIsEscaped, w, r)
+					case "PUT":
+						s.handlePetsUpdateRequest([1]string{
 							args[0],
 						}, elemIsEscaped, w, r)
 					default:
-						s.notAllowed(w, r, "DELETE,GET")
+						s.notAllowed(w, r, "DELETE,GET,PUT")
 					}
 
 					return
-				}
-				switch elem[0] {
-				case '/': // Prefix: "/analyze"
-
-					if l := len("/analyze"); len(elem) >= l && elem[0:l] == "/analyze" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch r.Method {
-						case "POST":
-							s.handleWidgetsAnalyzeRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, "POST")
-						}
-
-						return
-					}
-
 				}
 
 			}
@@ -210,9 +191,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/widgets"
+		case '/': // Prefix: "/pets"
 
-			if l := len("/widgets"); len(elem) >= l && elem[0:l] == "/widgets" {
+			if l := len("/pets"); len(elem) >= l && elem[0:l] == "/pets" {
 				elem = elem[l:]
 			} else {
 				break
@@ -221,18 +202,18 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 			if len(elem) == 0 {
 				switch method {
 				case "GET":
-					r.name = WidgetsListOperation
+					r.name = PetsListOperation
 					r.summary = ""
-					r.operationID = "Widgets_list"
-					r.pathPattern = "/widgets"
+					r.operationID = "Pets_list"
+					r.pathPattern = "/pets"
 					r.args = args
 					r.count = 0
 					return r, true
 				case "POST":
-					r.name = WidgetsCreateOperation
+					r.name = PetsCreateOperation
 					r.summary = ""
-					r.operationID = "Widgets_create"
-					r.pathPattern = "/widgets"
+					r.operationID = "Pets_create"
+					r.pathPattern = "/pets"
 					r.args = args
 					r.count = 0
 					return r, true
@@ -250,61 +231,44 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				}
 
 				// Param: "id"
-				// Match until "/"
+				// Leaf parameter, slashes are prohibited
 				idx := strings.IndexByte(elem, '/')
-				if idx < 0 {
-					idx = len(elem)
+				if idx >= 0 {
+					break
 				}
-				args[0] = elem[:idx]
-				elem = elem[idx:]
+				args[0] = elem
+				elem = ""
 
 				if len(elem) == 0 {
+					// Leaf node.
 					switch method {
 					case "DELETE":
-						r.name = WidgetsDeleteOperation
+						r.name = PetsDeleteOperation
 						r.summary = ""
-						r.operationID = "Widgets_delete"
-						r.pathPattern = "/widgets/{id}"
+						r.operationID = "Pets_delete"
+						r.pathPattern = "/pets/{id}"
 						r.args = args
 						r.count = 1
 						return r, true
 					case "GET":
-						r.name = WidgetsReadOperation
+						r.name = PetsGetOperation
 						r.summary = ""
-						r.operationID = "Widgets_read"
-						r.pathPattern = "/widgets/{id}"
+						r.operationID = "Pets_get"
+						r.pathPattern = "/pets/{id}"
+						r.args = args
+						r.count = 1
+						return r, true
+					case "PUT":
+						r.name = PetsUpdateOperation
+						r.summary = ""
+						r.operationID = "Pets_update"
+						r.pathPattern = "/pets/{id}"
 						r.args = args
 						r.count = 1
 						return r, true
 					default:
 						return
 					}
-				}
-				switch elem[0] {
-				case '/': // Prefix: "/analyze"
-
-					if l := len("/analyze"); len(elem) >= l && elem[0:l] == "/analyze" {
-						elem = elem[l:]
-					} else {
-						break
-					}
-
-					if len(elem) == 0 {
-						// Leaf node.
-						switch method {
-						case "POST":
-							r.name = WidgetsAnalyzeOperation
-							r.summary = ""
-							r.operationID = "Widgets_analyze"
-							r.pathPattern = "/widgets/{id}/analyze"
-							r.args = args
-							r.count = 1
-							return r, true
-						default:
-							return
-						}
-					}
-
 				}
 
 			}

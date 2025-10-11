@@ -49,3 +49,8 @@ depends = ["build-frontend", "build-backend"]
 depends = ["build-apispec"]
 run = "go generate ./..."
 dir = "backend"
+
+[tasks.generate-frontend]
+depends = ["build-apispec"]
+run = "bun run generate-api"
+dir = "frontend"

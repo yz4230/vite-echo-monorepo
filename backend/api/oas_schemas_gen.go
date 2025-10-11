@@ -3,151 +3,145 @@
 package api
 
 import (
-	"fmt"
-
 	"github.com/go-faster/errors"
 )
 
-func (s *ErrorStatusCode) Error() string {
-	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
+// Ref: #/components/schemas/CreatePet
+type CreatePet struct {
+	Name      string    `json:"name"`
+	PhotoUrls []string  `json:"photoUrls"`
+	Tags      []string  `json:"tags"`
+	Status    PetStatus `json:"status"`
 }
 
-// Ref: #/components/schemas/AnalyzeResult
-type AnalyzeResult struct {
-	ID       string `json:"id"`
-	Analysis string `json:"analysis"`
+// GetName returns the value of Name.
+func (s *CreatePet) GetName() string {
+	return s.Name
 }
 
-// GetID returns the value of ID.
-func (s *AnalyzeResult) GetID() string {
-	return s.ID
+// GetPhotoUrls returns the value of PhotoUrls.
+func (s *CreatePet) GetPhotoUrls() []string {
+	return s.PhotoUrls
 }
 
-// GetAnalysis returns the value of Analysis.
-func (s *AnalyzeResult) GetAnalysis() string {
-	return s.Analysis
+// GetTags returns the value of Tags.
+func (s *CreatePet) GetTags() []string {
+	return s.Tags
 }
 
-// SetID sets the value of ID.
-func (s *AnalyzeResult) SetID(val string) {
-	s.ID = val
+// GetStatus returns the value of Status.
+func (s *CreatePet) GetStatus() PetStatus {
+	return s.Status
 }
 
-// SetAnalysis sets the value of Analysis.
-func (s *AnalyzeResult) SetAnalysis(val string) {
-	s.Analysis = val
+// SetName sets the value of Name.
+func (s *CreatePet) SetName(val string) {
+	s.Name = val
 }
 
-// Ref: #/components/schemas/Error
-type Error struct {
-	Code    int32  `json:"code"`
-	Message string `json:"message"`
+// SetPhotoUrls sets the value of PhotoUrls.
+func (s *CreatePet) SetPhotoUrls(val []string) {
+	s.PhotoUrls = val
 }
 
-// GetCode returns the value of Code.
-func (s *Error) GetCode() int32 {
-	return s.Code
+// SetTags sets the value of Tags.
+func (s *CreatePet) SetTags(val []string) {
+	s.Tags = val
 }
 
-// GetMessage returns the value of Message.
-func (s *Error) GetMessage() string {
-	return s.Message
+// SetStatus sets the value of Status.
+func (s *CreatePet) SetStatus(val PetStatus) {
+	s.Status = val
 }
 
-// SetCode sets the value of Code.
-func (s *Error) SetCode(val int32) {
-	s.Code = val
-}
-
-// SetMessage sets the value of Message.
-func (s *Error) SetMessage(val string) {
-	s.Message = val
-}
-
-// ErrorStatusCode wraps Error with StatusCode.
-type ErrorStatusCode struct {
-	StatusCode int
-	Response   Error
-}
-
-// GetStatusCode returns the value of StatusCode.
-func (s *ErrorStatusCode) GetStatusCode() int {
-	return s.StatusCode
-}
-
-// GetResponse returns the value of Response.
-func (s *ErrorStatusCode) GetResponse() Error {
-	return s.Response
-}
-
-// SetStatusCode sets the value of StatusCode.
-func (s *ErrorStatusCode) SetStatusCode(val int) {
-	s.StatusCode = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ErrorStatusCode) SetResponse(val Error) {
-	s.Response = val
-}
-
-// Ref: #/components/schemas/Widget
-type Widget struct {
-	ID     string      `json:"id"`
-	Weight int32       `json:"weight"`
-	Color  WidgetColor `json:"color"`
+// Ref: #/components/schemas/Pet
+type Pet struct {
+	ID        int64     `json:"id"`
+	Name      string    `json:"name"`
+	PhotoUrls []string  `json:"photoUrls"`
+	Tags      []string  `json:"tags"`
+	Status    PetStatus `json:"status"`
 }
 
 // GetID returns the value of ID.
-func (s *Widget) GetID() string {
+func (s *Pet) GetID() int64 {
 	return s.ID
 }
 
-// GetWeight returns the value of Weight.
-func (s *Widget) GetWeight() int32 {
-	return s.Weight
+// GetName returns the value of Name.
+func (s *Pet) GetName() string {
+	return s.Name
 }
 
-// GetColor returns the value of Color.
-func (s *Widget) GetColor() WidgetColor {
-	return s.Color
+// GetPhotoUrls returns the value of PhotoUrls.
+func (s *Pet) GetPhotoUrls() []string {
+	return s.PhotoUrls
+}
+
+// GetTags returns the value of Tags.
+func (s *Pet) GetTags() []string {
+	return s.Tags
+}
+
+// GetStatus returns the value of Status.
+func (s *Pet) GetStatus() PetStatus {
+	return s.Status
 }
 
 // SetID sets the value of ID.
-func (s *Widget) SetID(val string) {
+func (s *Pet) SetID(val int64) {
 	s.ID = val
 }
 
-// SetWeight sets the value of Weight.
-func (s *Widget) SetWeight(val int32) {
-	s.Weight = val
+// SetName sets the value of Name.
+func (s *Pet) SetName(val string) {
+	s.Name = val
 }
 
-// SetColor sets the value of Color.
-func (s *Widget) SetColor(val WidgetColor) {
-	s.Color = val
+// SetPhotoUrls sets the value of PhotoUrls.
+func (s *Pet) SetPhotoUrls(val []string) {
+	s.PhotoUrls = val
 }
 
-type WidgetColor string
+// SetTags sets the value of Tags.
+func (s *Pet) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetStatus sets the value of Status.
+func (s *Pet) SetStatus(val PetStatus) {
+	s.Status = val
+}
+
+func (*Pet) petsGetRes()    {}
+func (*Pet) petsUpdateRes() {}
+
+// Ref: #/components/schemas/PetStatus
+type PetStatus string
 
 const (
-	WidgetColorRed  WidgetColor = "red"
-	WidgetColorBlue WidgetColor = "blue"
+	PetStatusAvailable PetStatus = "available"
+	PetStatusPending   PetStatus = "pending"
+	PetStatusSold      PetStatus = "sold"
 )
 
-// AllValues returns all WidgetColor values.
-func (WidgetColor) AllValues() []WidgetColor {
-	return []WidgetColor{
-		WidgetColorRed,
-		WidgetColorBlue,
+// AllValues returns all PetStatus values.
+func (PetStatus) AllValues() []PetStatus {
+	return []PetStatus{
+		PetStatusAvailable,
+		PetStatusPending,
+		PetStatusSold,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s WidgetColor) MarshalText() ([]byte, error) {
+func (s PetStatus) MarshalText() ([]byte, error) {
 	switch s {
-	case WidgetColorRed:
+	case PetStatusAvailable:
 		return []byte(s), nil
-	case WidgetColorBlue:
+	case PetStatusPending:
+		return []byte(s), nil
+	case PetStatusSold:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -155,33 +149,86 @@ func (s WidgetColor) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *WidgetColor) UnmarshalText(data []byte) error {
-	switch WidgetColor(data) {
-	case WidgetColorRed:
-		*s = WidgetColorRed
+func (s *PetStatus) UnmarshalText(data []byte) error {
+	switch PetStatus(data) {
+	case PetStatusAvailable:
+		*s = PetStatusAvailable
 		return nil
-	case WidgetColorBlue:
-		*s = WidgetColorBlue
+	case PetStatusPending:
+		*s = PetStatusPending
+		return nil
+	case PetStatusSold:
+		*s = PetStatusSold
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// Ref: #/components/schemas/WidgetList
-type WidgetList struct {
-	Items []Widget `json:"items"`
+// PetsDeleteNoContent is response for PetsDelete operation.
+type PetsDeleteNoContent struct{}
+
+func (*PetsDeleteNoContent) petsDeleteRes() {}
+
+// PetsDeleteNotFound is response for PetsDelete operation.
+type PetsDeleteNotFound struct{}
+
+func (*PetsDeleteNotFound) petsDeleteRes() {}
+
+// PetsGetNotFound is response for PetsGet operation.
+type PetsGetNotFound struct{}
+
+func (*PetsGetNotFound) petsGetRes() {}
+
+// PetsUpdateNotFound is response for PetsUpdate operation.
+type PetsUpdateNotFound struct{}
+
+func (*PetsUpdateNotFound) petsUpdateRes() {}
+
+// Ref: #/components/schemas/UpdatePet
+type UpdatePet struct {
+	Name      string    `json:"name"`
+	PhotoUrls []string  `json:"photoUrls"`
+	Tags      []string  `json:"tags"`
+	Status    PetStatus `json:"status"`
 }
 
-// GetItems returns the value of Items.
-func (s *WidgetList) GetItems() []Widget {
-	return s.Items
+// GetName returns the value of Name.
+func (s *UpdatePet) GetName() string {
+	return s.Name
 }
 
-// SetItems sets the value of Items.
-func (s *WidgetList) SetItems(val []Widget) {
-	s.Items = val
+// GetPhotoUrls returns the value of PhotoUrls.
+func (s *UpdatePet) GetPhotoUrls() []string {
+	return s.PhotoUrls
 }
 
-// WidgetsDeleteNoContent is response for WidgetsDelete operation.
-type WidgetsDeleteNoContent struct{}
+// GetTags returns the value of Tags.
+func (s *UpdatePet) GetTags() []string {
+	return s.Tags
+}
+
+// GetStatus returns the value of Status.
+func (s *UpdatePet) GetStatus() PetStatus {
+	return s.Status
+}
+
+// SetName sets the value of Name.
+func (s *UpdatePet) SetName(val string) {
+	s.Name = val
+}
+
+// SetPhotoUrls sets the value of PhotoUrls.
+func (s *UpdatePet) SetPhotoUrls(val []string) {
+	s.PhotoUrls = val
+}
+
+// SetTags sets the value of Tags.
+func (s *UpdatePet) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UpdatePet) SetStatus(val PetStatus) {
+	s.Status = val
+}
