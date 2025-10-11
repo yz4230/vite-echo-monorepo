@@ -1,10 +1,14 @@
 [tools]
+node = "latest"
 bun = "latest"
 go = "latest"
+"npm:@typespec/compiler" = "latest"
 "go:github.com/air-verse/air" = "latest"
+"go:github.com/ogen-go/ogen/cmd/ogen" = "latest"
+"go:github.com/spf13/cobra-cli" = "latest"
 
 [tasks.dev-frontend]
-run = "bun dev"
+run = "trap 'exit 0' INT; bun run dev"
 dir = "frontend"
 
 [tasks.dev-backend]
@@ -25,6 +29,10 @@ dir = "backend"
 [tasks.test]
 depends = ["test-frontend", "test-backend"]
 
+[tasks.build-apispec]
+run = "tsp compile ."
+dir = "apispec"
+
 [tasks.build-frontend]
 run = "bun run build"
 dir = "frontend"
@@ -35,3 +43,8 @@ dir = "backend"
 
 [tasks.build]
 depends = ["build-frontend", "build-backend"]
+
+[tasks.generate-backend]
+depends = ["build-apispec"]
+run = "go generate ./..."
+dir = "backend"

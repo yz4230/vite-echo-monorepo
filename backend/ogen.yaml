@@ -1,0 +1,7 @@
+generator:
+  features:
+    enable:
+      - "paths/server"
+      - "webhooks/server"
+    disable_all: true
+  ignore_not_implemented: ["all"]
