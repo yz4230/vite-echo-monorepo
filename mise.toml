@@ -4,7 +4,6 @@ bun = "latest"
 go = "latest"
 lefthook = "latest"
 air = "latest"
-"npm:@typespec/compiler" = "latest"
 "go:github.com/ogen-go/ogen/cmd/ogen" = "latest"
 "go:github.com/spf13/cobra-cli" = "latest"
 
@@ -31,7 +30,7 @@ dir = "backend"
 depends = ["test-frontend", "test-backend"]
 
 [tasks.build-apispec]
-run = "tsp compile ."
+run = "npx tsp compile ."
 dir = "apispec"
 
 [tasks.build-frontend]
