@@ -1,5 +1,6 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.2.5/schema.json",
+	"root": false,
 	"vcs": {
 		"enabled": false,
 		"clientKind": "git",
@@ -29,7 +30,19 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			"style": {
+				"noNonNullAssertion": "off"
+			},
+			"nursery": {
+				"useSortedClasses": {
+					"level": "on",
+					"fix": "safe",
+					"options": {
+						"functions": ["cn"]
+					}
+				}
+			}
 		}
 	},
 	"javascript": {
