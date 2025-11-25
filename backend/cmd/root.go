@@ -17,7 +17,7 @@ var rootPstFlags struct {
 var rootCmd = &cobra.Command{
 	Use: "vite-echo-monorepo",
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
-		log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339})
+		log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339})
 		if rootPstFlags.verbose {
 			zerolog.SetGlobalLevel(zerolog.DebugLevel)
 			log.Debug().Msg("Verbose output enabled")
